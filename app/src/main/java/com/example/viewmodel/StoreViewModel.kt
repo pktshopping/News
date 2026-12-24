@@ -31,6 +31,12 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
     private val _currentCategory = MutableStateFlow("All")
     val currentCategory: StateFlow<String> = _currentCategory.asStateFlow()
 
+    private val _searchQuery = MutableStateFlow("")
+    val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
+
+    private val _selectedTab = MutableStateFlow("home")
+    val selectedTab: StateFlow<String> = _selectedTab.asStateFlow()
+
     private val _isAdminOpen = MutableStateFlow(false)
     val isAdminOpen: StateFlow<Boolean> = _isAdminOpen.asStateFlow()
 
@@ -52,6 +58,19 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setCategory(cat: String) {
         _currentCategory.value = cat
+    }
+
+    fun setSearchQuery(query: String) {
+        _searchQuery.value = query
+    }
+
+    fun setSelectedTab(tab: String) {
+        _selectedTab.value = tab
+        if (tab == "cart") {
+            setCartOpen(true)
+        } else if (tab == "you") {
+            setAdminOpen(true)
+        }
     }
 
     fun setAdminOpen(open: Boolean) {
