@@ -20,13 +20,16 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import coil.compose.AsyncImage
 import com.example.viewmodel.StoreViewModel
 
 @Composable
@@ -157,7 +160,7 @@ fun CartModal(viewModel: StoreViewModel, onOrderPlaced: () -> Unit) {
                     LazyColumn(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(max = 180.dp)
+                            .heightIn(max = 160.dp)
                     ) {
                         items(cart) { item ->
                             Row(
@@ -193,22 +196,22 @@ fun CartModal(viewModel: StoreViewModel, onOrderPlaced: () -> Unit) {
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text(text = "Total:", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                        Text(text = "₹$totalAmount", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF15803D))
+                        Text(text = "Total:", fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                        Text(text = "₹$totalAmount", fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF15803D))
                     }
 
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
                     Divider()
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
 
-                    Text(text = "📍 Pattukkottai Delivery Details", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color(0xFF1F2937))
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(text = "📍 Pattukkottai Delivery Details", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Color(0xFF1F2937))
+                    Spacer(modifier = Modifier.height(4.dp))
 
                     OutlinedTextField(
                         value = name,
@@ -217,7 +220,7 @@ fun CartModal(viewModel: StoreViewModel, onOrderPlaced: () -> Unit) {
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true
                     )
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(4.dp))
 
                     OutlinedTextField(
                         value = phone,
@@ -227,7 +230,7 @@ fun CartModal(viewModel: StoreViewModel, onOrderPlaced: () -> Unit) {
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true
                     )
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(4.dp))
 
                     OutlinedTextField(
                         value = pincode,
@@ -249,11 +252,11 @@ fun CartModal(viewModel: StoreViewModel, onOrderPlaced: () -> Unit) {
                             color = Color(0xFFDC2626),
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(vertical = 4.dp)
+                            modifier = Modifier.padding(vertical = 2.dp)
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(4.dp))
 
                     OutlinedTextField(
                         value = address,
@@ -262,26 +265,26 @@ fun CartModal(viewModel: StoreViewModel, onOrderPlaced: () -> Unit) {
                         modifier = Modifier.fillMaxWidth(),
                         maxLines = 2
                     )
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(4.dp))
 
                     // Payment Method
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
                             .background(Color(0xFFF9FAFB), RoundedCornerShape(6.dp))
-                            .padding(10.dp)
+                            .padding(8.dp)
                     ) {
                         Column {
-                            Text(text = "Payment: $payMethod", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                            Text(text = "Payment: $payMethod", fontWeight = FontWeight.Bold, fontSize = 13.sp)
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 TextButton(onClick = { payMethod = "Cash on Delivery (COD)" }) {
-                                    Text("💵 COD", color = if (payMethod.contains("COD")) Color(0xFF15803D) else Color.Gray)
+                                    Text("💵 COD", color = if (payMethod.contains("COD")) Color(0xFF15803D) else Color.Gray, fontSize = 12.sp)
                                 }
                                 TextButton(onClick = { payMethod = "UPI (GPay / PhonePe)" }) {
-                                    Text("📱 UPI", color = if (payMethod.contains("UPI")) Color(0xFF15803D) else Color.Gray)
+                                    Text("📱 UPI", color = if (payMethod.contains("UPI")) Color(0xFF15803D) else Color.Gray, fontSize = 12.sp)
                                 }
                             }
                         }
@@ -308,46 +311,59 @@ fun CartModal(viewModel: StoreViewModel, onOrderPlaced: () -> Unit) {
                                     color = Color(0xFF14532D)
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
+
+                                // QR Code Image
+                                AsyncImage(
+                                    model = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi://pay?pa=vinoth92.08-2@okaxis&pn=Panithuli%20Vinoth&am=$totalAmount&cu=INR&tn=PKT%20Shopping%20Order",
+                                    contentDescription = "GPay QR Code",
+                                    modifier = Modifier
+                                        .size(160.dp)
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .background(Color.White),
+                                    contentScale = ContentScale.Fit
+                                )
+
+                                Spacer(modifier = Modifier.height(6.dp))
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text(text = "Name: ", fontSize = 13.sp)
-                                    Text(text = "Panithuli Vinoth", fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                    Text(text = "Name: ", fontSize = 12.sp)
+                                    Text(text = "Panithuli Vinoth", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                 }
-                                Spacer(modifier = Modifier.height(4.dp))
+                                Spacer(modifier = Modifier.height(2.dp))
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text(text = "Number: ", fontSize = 13.sp)
-                                    Text(text = "9787373740", fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(text = "Number: ", fontSize = 12.sp)
+                                    Text(text = "9787373740", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                    Spacer(modifier = Modifier.width(4.dp))
                                     Button(
                                         onClick = { copyText("9787373740") },
                                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF16A34A)),
                                         contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp),
                                         shape = RoundedCornerShape(4.dp),
-                                        modifier = Modifier.height(26.dp)
+                                        modifier = Modifier.height(24.dp)
                                     ) {
-                                        Text(text = "Copy", fontSize = 11.sp, color = Color.White)
+                                        Text(text = "Copy", fontSize = 10.sp, color = Color.White)
                                     }
                                 }
-                                Spacer(modifier = Modifier.height(4.dp))
+                                Spacer(modifier = Modifier.height(2.dp))
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text(text = "UPI ID: ", fontSize = 13.sp)
-                                    Text(text = "vinoth92.08-2@okaxis", fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(text = "UPI ID: ", fontSize = 12.sp)
+                                    Text(text = "vinoth92.08-2@okaxis", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                    Spacer(modifier = Modifier.width(4.dp))
                                     Button(
                                         onClick = { copyText("vinoth92.08-2@okaxis") },
                                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF16A34A)),
                                         contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp),
                                         shape = RoundedCornerShape(4.dp),
-                                        modifier = Modifier.height(26.dp)
+                                        modifier = Modifier.height(24.dp)
                                     ) {
-                                        Text(text = "Copy", fontSize = 11.sp, color = Color.White)
+                                        Text(text = "Copy", fontSize = 10.sp, color = Color.White)
                                     }
                                 }
-                                Spacer(modifier = Modifier.height(8.dp))
+                                Spacer(modifier = Modifier.height(6.dp))
                                 Button(
                                     onClick = { openUpiApp() },
                                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF15803D)),
                                     shape = RoundedCornerShape(6.dp),
-                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
                                 ) {
                                     Text(text = "💸 Pay Now via UPI App", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
                                 }
@@ -355,7 +371,7 @@ fun CartModal(viewModel: StoreViewModel, onOrderPlaced: () -> Unit) {
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
 
                     Button(
                         onClick = { validateAndProceed(false) },
@@ -363,10 +379,10 @@ fun CartModal(viewModel: StoreViewModel, onOrderPlaced: () -> Unit) {
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(8.dp)
                     ) {
-                        Text(text = "✅ Confirm Order (In-App)", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                        Text(text = "✅ Confirm Order (In-App)", fontWeight = FontWeight.Bold, fontSize = 14.sp)
                     }
 
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(4.dp))
 
                     Button(
                         onClick = { validateAndProceed(true) },
@@ -374,7 +390,7 @@ fun CartModal(viewModel: StoreViewModel, onOrderPlaced: () -> Unit) {
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(8.dp)
                     ) {
-                        Text(text = "💬 Order via WhatsApp (+91 91235 61239)", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        Text(text = "💬 Order via WhatsApp (+91 91235 61239)", fontWeight = FontWeight.Bold, fontSize = 13.sp)
                     }
                 }
             }
