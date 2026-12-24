@@ -25,6 +25,7 @@ import java.util.*
 fun AdminScreen(viewModel: StoreViewModel) {
     val context = LocalContext.current
     val orders by viewModel.orders.collectAsState()
+    val newsList by viewModel.news.collectAsState()
     val isAlarmActive by viewModel.isAlarmActive.collectAsState()
 
     val alarmManager = remember { OrderAlarmManager(context) }
@@ -35,7 +36,11 @@ fun AdminScreen(viewModel: StoreViewModel) {
     var pBasePrice by remember { mutableStateOf("") }
     var pImg by remember { mutableStateOf("") }
 
-    var catExpanded by remember { mutableStateOf(false) }
+    var nTitleEn by remember { mutableStateOf("") }
+    var nTitleTa by remember { mutableStateOf("") }
+    var nContentEn by remember { mutableStateOf("") }
+    var nContentTa by remember { mutableStateOf("") }
+    var nImg by remember { mutableStateOf("") }
 
     Column(
         modifier = Modifier
@@ -161,7 +166,6 @@ fun AdminScreen(viewModel: StoreViewModel) {
                         )
                         Spacer(modifier = Modifier.height(6.dp))
 
-                        // Category Dropdown
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -198,7 +202,7 @@ fun AdminScreen(viewModel: StoreViewModel) {
                         OutlinedTextField(
                             value = pImg,
                             onValueChange = { pImg = it },
-                            placeholder = { Text("Image URL (Optional - leave blank for default)") },
+                            placeholder = { Text("Image URL (Optional)") },
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true
                         )
@@ -220,6 +224,82 @@ fun AdminScreen(viewModel: StoreViewModel) {
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(text = "Save Product", fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+            }
+
+            // Add News Announcement Section
+            item {
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    shape = RoundedCornerShape(10.dp)
+                ) {
+                    Column(modifier = Modifier.padding(12.dp)) {
+                        Text(text = "📢 Publish News / Announcement (செய்தி வெளியிடு)", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color(0xFF15803D))
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        OutlinedTextField(
+                            value = nTitleEn,
+                            onValueChange = { nTitleEn = it },
+                            placeholder = { Text("News Title (English)") },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+
+                        OutlinedTextField(
+                            value = nTitleTa,
+                            onValueChange = { nTitleTa = it },
+                            placeholder = { Text("செய்தி தலைப்பு (தமிழ்)") },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+
+                        OutlinedTextField(
+                            value = nContentEn,
+                            onValueChange = { nContentEn = it },
+                            placeholder = { Text("News Content (English)") },
+                            modifier = Modifier.fillMaxWidth(),
+                            maxLines = 3
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+
+                        OutlinedTextField(
+                            value = nContentTa,
+                            onValueChange = { nContentTa = it },
+                            placeholder = { Text("செய்தி விவரம் (தமிழ்)") },
+                            modifier = Modifier.fillMaxWidth(),
+                            maxLines = 3
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+
+                        OutlinedTextField(
+                            value = nImg,
+                            onValueChange = { nImg = it },
+                            placeholder = { Text("Image URL (Optional)") },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true
+                        )
+
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        Button(
+                            onClick = {
+                                if (nTitleEn.isNotBlank() && nContentEn.isNotBlank()) {
+                                    viewModel.addNews(nTitleEn, nTitleTa, nContentEn, nContentTa, nImg)
+                                    nTitleEn = ""
+                                    nTitleTa = ""
+                                    nContentEn = ""
+                                    nContentTa = ""
+                                    nImg = ""
+                                }
+                            },
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF16A34A)),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(text = "Publish News Announcement", fontWeight = FontWeight.Bold)
                         }
                     }
                 }

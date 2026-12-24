@@ -4,11 +4,14 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import com.example.data.StoreRepository
 import com.example.model.CartItem
+import com.example.model.NewsItem
 import com.example.model.Order
 import com.example.model.Product
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import java.text.SimpleDateFormat
+import java.util.*
 
 class StoreViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = StoreRepository(application)
@@ -18,6 +21,9 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _orders = MutableStateFlow<List<Order>>(repository.getOrders())
     val orders: StateFlow<List<Order>> = _orders.asStateFlow()
+
+    private val _news = MutableStateFlow<List<NewsItem>>(repository.getNews())
+    val news: StateFlow<List<NewsItem>> = _news.asStateFlow()
 
     private val _cart = MutableStateFlow<List<CartItem>>(emptyList())
     val cart: StateFlow<List<CartItem>> = _cart.asStateFlow()
@@ -107,6 +113,22 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
         repository.saveProducts(updated)
     }
 
+    fun addNews(titleEn: String, titleTa: String, contentEn: String, contentTa: String, img: String) {
+        val dateStr = SimpleDateFormat("dd MMM yyyy", Locale.getDefault()).format(Date())
+        val item = NewsItem(
+            id = System.currentTimeMillis(),
+            titleEn = titleEn,
+            titleTa = titleTa,
+            contentEn = contentEn,
+            contentTa = contentTa,
+            dateStr = dateStr,
+            img = if (img.isBlank()) "https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400" else img
+        )
+        val updated = listOf(item) + _news.value
+        _news.value = updated
+        repository.saveNews(updated)
+    }
+
     fun placeOrder(
         customerName: String,
         customerPhone: String,
@@ -133,7 +155,6 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
         clearCart()
         setCartOpen(false)
 
-        // Trigger Siren / New Order Alert if Admin or general
         _newOrderSiren.value = order
         return order
     }

@@ -6,7 +6,7 @@ data class Product(
     val id: Long,
     val nameEn: String,
     val nameTa: String,
-    val cat: String, // Vegetables, Oils, Masala, Pickles
+    val cat: String, // Vegetables, Oils, Masala, Pickles, News
     val base100g: Int,
     val img: String
 )
@@ -31,4 +31,14 @@ data class Order(
     val totalAmount: Int,
     val timestamp: Long = System.currentTimeMillis(),
     val status: String = "Pending"
+)
+
+data class NewsItem(
+    val id: Long,
+    val titleEn: String,
+    val titleTa: String,
+    val contentEn: String,
+    val contentTa: String,
+    val dateStr: String,
+    val img: String
 )

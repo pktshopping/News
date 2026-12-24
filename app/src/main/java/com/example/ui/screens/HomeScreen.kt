@@ -4,9 +4,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -22,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.example.model.NewsItem
 import com.example.model.Product
 import com.example.viewmodel.StoreViewModel
 
@@ -29,18 +32,20 @@ import com.example.viewmodel.StoreViewModel
 @Composable
 fun HomeScreen(viewModel: StoreViewModel) {
     val products by viewModel.products.collectAsState()
+    val newsList by viewModel.news.collectAsState()
     val cart by viewModel.cart.collectAsState()
     val currentCategory by viewModel.currentCategory.collectAsState()
 
     var tapCount by remember { mutableStateOf(0) }
 
-    val categories = listOf("All", "Vegetables", "Oils", "Masala", "Pickles")
+    val categories = listOf("All", "Vegetables", "Oils", "Masala", "Pickles", "News")
     val catDisplayNames = mapOf(
         "All" to "All (அனைத்தும்)",
         "Vegetables" to "Vegetables (காய்கறிகள்)",
         "Oils" to "Cold-Pressed Oils (எண்ணெய்)",
         "Masala" to "Masala (மசாலா)",
-        "Pickles" to "Pickles (ஊறுகாய்)"
+        "Pickles" to "Pickles (ஊறுகாய்)",
+        "News" to "News / அறிவிப்புகள்"
     )
 
     val filteredProducts = if (currentCategory == "All") products else products.filter { it.cat == currentCategory }
@@ -141,18 +146,80 @@ fun HomeScreen(viewModel: StoreViewModel) {
             }
         }
 
-        // Product Grid
-        LazyVerticalGrid(
-            columns = GridCells.Adaptive(minSize = 160.dp),
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(12.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            items(filteredProducts) { product ->
-                ProductCard(product = product, viewModel = viewModel)
+        // Content Area: News Feed or Product Grid
+        if (currentCategory == "News") {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                items(newsList) { news ->
+                    NewsCard(news = news)
+                }
             }
+        } else {
+            LazyVerticalGrid(
+                columns = GridCells.Adaptive(minSize = 160.dp),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                items(filteredProducts) { product ->
+                    ProductCard(product = product, viewModel = viewModel)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun NewsCard(news: NewsItem) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) {
+        Column(modifier = Modifier.padding(14.dp)) {
+            AsyncImage(
+                model = news.img,
+                contentDescription = news.titleEn,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(160.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(Color(0xFFE5E7EB)),
+                contentScale = ContentScale.Crop
+            )
+            Spacer(modifier = Modifier.height(10.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Surface(
+                    color = Color(0xFFDCFCE7),
+                    shape = RoundedCornerShape(4.dp)
+                ) {
+                    Text(
+                        text = "📢 Announcement",
+                        color = Color(0xFF166534),
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 11.sp,
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                    )
+                }
+                Text(text = news.dateStr, fontSize = 12.sp, color = Color.Gray)
+            }
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(text = news.titleEn, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color(0xFF1F2937))
+            Text(text = news.titleTa, fontSize = 14.sp, color = Color(0xFF15803D), fontWeight = FontWeight.SemiBold)
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(text = news.contentEn, fontSize = 14.sp, color = Color(0xFF4B5563))
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(text = news.contentTa, fontSize = 13.sp, color = Color(0xFF6B7280))
         }
     }
 }
@@ -204,7 +271,6 @@ fun ProductCard(product: Product, viewModel: StoreViewModel) {
                 )
                 Spacer(modifier = Modifier.height(6.dp))
 
-                // Weight Dropdown
                 var expanded by remember { mutableStateOf(false) }
                 Box(
                     modifier = Modifier
