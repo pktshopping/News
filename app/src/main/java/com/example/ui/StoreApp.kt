@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import com.example.ui.screens.AdminScreen
 import com.example.ui.screens.CartModal
 import com.example.ui.screens.HomeScreen
+import com.example.ui.screens.ReturnPolicyScreen
 import com.example.ui.screens.SirenDialog
 import com.example.viewmodel.StoreViewModel
 import kotlinx.coroutines.launch
@@ -18,6 +19,7 @@ import kotlinx.coroutines.launch
 fun StoreApp(viewModel: StoreViewModel) {
     val isAdminOpen by viewModel.isAdminOpen.collectAsState()
     val isCartOpen by viewModel.isCartOpen.collectAsState()
+    val isReturnPolicyOpen by viewModel.isReturnPolicyOpen.collectAsState()
     val newOrderSiren by viewModel.newOrderSiren.collectAsState()
 
     val snackbarHostState = remember { SnackbarHostState() }
@@ -36,6 +38,10 @@ fun StoreApp(viewModel: StoreViewModel) {
                     snackbarHostState.showSnackbar("🎉 Order placed successfully! (ஆர்டர் பெறப்பட்டது)")
                 }
             })
+        }
+
+        if (isReturnPolicyOpen) {
+            ReturnPolicyScreen(viewModel = viewModel)
         }
 
         newOrderSiren?.let { order ->

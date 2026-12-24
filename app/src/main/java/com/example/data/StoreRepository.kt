@@ -103,4 +103,16 @@ class StoreRepository(context: Context) {
         val json = newsAdapter.toJson(news)
         prefs.edit().putString("news_json", json).apply()
     }
+
+    fun getHomeBanner(): String? {
+        return prefs.getString("pkt_home_banner", null)
+    }
+
+    fun saveHomeBanner(uri: String?) {
+        if (uri == null) {
+            prefs.edit().remove("pkt_home_banner").apply()
+        } else {
+            prefs.edit().putString("pkt_home_banner", uri).apply()
+        }
+    }
 }

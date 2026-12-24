@@ -1,10 +1,12 @@
 package com.example.ui.screens
 
 import android.net.Uri
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -14,12 +16,15 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 import com.example.util.OrderAlarmManager
 import com.example.viewmodel.StoreViewModel
 import java.text.SimpleDateFormat
@@ -30,6 +35,7 @@ fun AdminScreen(viewModel: StoreViewModel) {
     val context = LocalContext.current
     val orders by viewModel.orders.collectAsState()
     val newsList by viewModel.news.collectAsState()
+    val homeBanner by viewModel.homeBanner.collectAsState()
     val isAlarmActive by viewModel.isAlarmActive.collectAsState()
 
     val alarmManager = remember { OrderAlarmManager(context) }
@@ -59,6 +65,15 @@ fun AdminScreen(viewModel: StoreViewModel) {
     ) { uri: Uri? ->
         if (uri != null) {
             nImg = uri.toString()
+        }
+    }
+
+    val bannerPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            viewModel.setHomeBanner(uri.toString())
+            Toast.makeText(context, "✅ Home Banner updated!", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -154,6 +169,54 @@ fun AdminScreen(viewModel: StoreViewModel) {
                             fontWeight = FontWeight.Bold,
                             fontSize = 12.sp
                         )
+                    }
+                }
+            }
+
+            // Home Banner Upload Section
+            item {
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    shape = RoundedCornerShape(10.dp)
+                ) {
+                    Column(modifier = Modifier.padding(12.dp)) {
+                        Text(text = "🖼️ Home Banner Upload (1080 × 450 px)", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color(0xFF14532D))
+                        Spacer(modifier = Modifier.height(8.dp))
+                        OutlinedButton(
+                            onClick = {
+                                bannerPickerLauncher.launch(
+                                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                                )
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(text = "📤 Select Banner Image")
+                        }
+
+                        if (homeBanner != null) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            AsyncImage(
+                                model = homeBanner,
+                                contentDescription = "Banner Preview",
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(120.dp)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .border(2.dp, Color(0xFFD1D5DB), RoundedCornerShape(8.dp)),
+                                contentScale = ContentScale.Crop
+                            )
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Button(
+                                onClick = {
+                                    viewModel.setHomeBanner(null)
+                                    Toast.makeText(context, "🗑️ Banner removed", Toast.LENGTH_SHORT).show()
+                                },
+                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF4444)),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(text = "🗑️ Remove Banner")
+                            }
+                        }
                     }
                 }
             }

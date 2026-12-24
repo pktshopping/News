@@ -43,6 +43,12 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
     private val _isCartOpen = MutableStateFlow(false)
     val isCartOpen: StateFlow<Boolean> = _isCartOpen.asStateFlow()
 
+    private val _isReturnPolicyOpen = MutableStateFlow(false)
+    val isReturnPolicyOpen: StateFlow<Boolean> = _isReturnPolicyOpen.asStateFlow()
+
+    private val _homeBanner = MutableStateFlow<String?>(repository.getHomeBanner())
+    val homeBanner: StateFlow<String?> = _homeBanner.asStateFlow()
+
     private val _newOrderSiren = MutableStateFlow<Order?>(null)
     val newOrderSiren: StateFlow<Order?> = _newOrderSiren.asStateFlow()
 
@@ -79,6 +85,15 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setCartOpen(open: Boolean) {
         _isCartOpen.value = open
+    }
+
+    fun setReturnPolicyOpen(open: Boolean) {
+        _isReturnPolicyOpen.value = open
+    }
+
+    fun setHomeBanner(uri: String?) {
+        _homeBanner.value = uri
+        repository.saveHomeBanner(uri)
     }
 
     fun setAlarmActive(active: Boolean) {

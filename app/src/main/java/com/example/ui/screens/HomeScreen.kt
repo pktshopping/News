@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -28,6 +29,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
@@ -45,6 +47,7 @@ fun HomeScreen(viewModel: StoreViewModel) {
     val currentCategory by viewModel.currentCategory.collectAsState()
     val searchQuery by viewModel.searchQuery.collectAsState()
     val selectedTab by viewModel.selectedTab.collectAsState()
+    val homeBanner by viewModel.homeBanner.collectAsState()
 
     val cartItemCount = cart.sumOf { it.qty }
     val cartSubtotal = cart.sumOf { it.price * it.qty }
@@ -104,20 +107,14 @@ fun HomeScreen(viewModel: StoreViewModel) {
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Box(
+                            Image(
+                                painter = painterResource(id = com.example.R.drawable.pkt_logo),
+                                contentDescription = "PKT Shopping Logo",
                                 modifier = Modifier
-                                    .size(36.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(Color(0xFF166534)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = "PKT",
-                                    color = Color.White,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    fontSize = 13.sp
-                                )
-                            }
+                                    .size(42.dp)
+                                    .clip(RoundedCornerShape(10.dp)),
+                                contentScale = ContentScale.Crop
+                            )
                             Column {
                                 Text(
                                     text = "PKT Shopping",
@@ -241,42 +238,23 @@ fun HomeScreen(viewModel: StoreViewModel) {
                     }
                 }
 
-                // 5. Promotional Offer Banner Card (Yellow Gradient)
+                // 5. Promotional Offer Banner Card (Dynamic Home Banner)
                 item {
                     Spacer(modifier = Modifier.height(10.dp))
-                    Card(
+                    Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 14.dp),
-                        shape = RoundedCornerShape(14.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.Transparent)
+                            .padding(horizontal = 14.dp)
+                            .height(155.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(Color(0xFFF0FDF4))
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .background(
-                                    Brush.linearGradient(
-                                        colors = listOf(Color(0xFFFACC15), Color(0xFFF59E0B))
-                                    )
-                                )
-                                .padding(18.dp)
-                        ) {
-                            Column {
-                                Text(
-                                    text = "DAILY ESSENTIALS",
-                                    color = Color(0xFF451A03),
-                                    fontWeight = FontWeight.Black,
-                                    fontSize = 20.sp
-                                )
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Text(
-                                    text = "Pure Homemade Quality • Best Offers!",
-                                    color = Color(0xFF451A03),
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 12.5.sp
-                                )
-                            }
-                        }
+                        AsyncImage(
+                            model = homeBanner ?: "https://images.unsplash.com/photo-1540420773420-3366772f4999?w=1080&auto=format&fit=crop",
+                            contentDescription = "Offer Banner",
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop
+                        )
                     }
                 }
 
