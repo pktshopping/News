@@ -1,8 +1,13 @@
 package com.example.ui.screens
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.widget.Toast
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -10,7 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -40,6 +45,25 @@ fun CartModal(viewModel: StoreViewModel, onOrderPlaced: () -> Unit) {
 
     val totalAmount = cart.sumOf { it.price * it.qty }
     val validPincodes = listOf("614601", "614602")
+
+    fun copyText(text: String) {
+        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        val clip = ClipData.newPlainText("Copied Text", text)
+        clipboard.setPrimaryClip(clip)
+        Toast.makeText(context, "Copied: $text", Toast.LENGTH_SHORT).show()
+    }
+
+    fun openUpiApp() {
+        val upiUrl = "upi://pay?pa=vinoth92.08-2@okaxis&pn=Panithuli%20Vinoth&am=$totalAmount&cu=INR&tn=PKT%20Shopping%20Order"
+        val intent = Intent(Intent.ACTION_VIEW).apply {
+            data = Uri.parse(upiUrl)
+        }
+        try {
+            context.startActivity(intent)
+        } catch (e: Exception) {
+            Toast.makeText(context, "No UPI app found. Please copy UPI ID & pay manually.", Toast.LENGTH_LONG).show()
+        }
+    }
 
     fun validateAndProceed(isWhatsApp: Boolean) {
         if (name.isBlank() || phone.isBlank() || pincode.isBlank() || address.isBlank()) {
@@ -133,7 +157,7 @@ fun CartModal(viewModel: StoreViewModel, onOrderPlaced: () -> Unit) {
                     LazyColumn(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(max = 200.dp)
+                            .heightIn(max = 180.dp)
                     ) {
                         items(cart) { item ->
                             Row(
@@ -169,7 +193,7 @@ fun CartModal(viewModel: StoreViewModel, onOrderPlaced: () -> Unit) {
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(10.dp))
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -179,9 +203,9 @@ fun CartModal(viewModel: StoreViewModel, onOrderPlaced: () -> Unit) {
                         Text(text = "₹$totalAmount", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF15803D))
                     }
 
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(10.dp))
                     Divider()
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(10.dp))
 
                     Text(text = "📍 Pattukkottai Delivery Details", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color(0xFF1F2937))
                     Spacer(modifier = Modifier.height(6.dp))
@@ -241,12 +265,11 @@ fun CartModal(viewModel: StoreViewModel, onOrderPlaced: () -> Unit) {
                     Spacer(modifier = Modifier.height(6.dp))
 
                     // Payment Method
-                    var payExpanded by remember { mutableStateOf(false) }
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
                             .background(Color(0xFFF9FAFB), RoundedCornerShape(6.dp))
-                            .padding(12.dp)
+                            .padding(10.dp)
                     ) {
                         Column {
                             Text(text = "Payment: $payMethod", fontWeight = FontWeight.Bold, fontSize = 14.sp)
@@ -264,7 +287,75 @@ fun CartModal(viewModel: StoreViewModel, onOrderPlaced: () -> Unit) {
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(12.dp))
+                    // UPI Payment Box (Shown when UPI is selected)
+                    if (payMethod.contains("UPI")) {
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .border(1.5.dp, color = Color(0xFF86EFAC), shape = RoundedCornerShape(8.dp))
+                                .background(Color(0xFFF0FDF4), RoundedCornerShape(8.dp))
+                                .padding(10.dp)
+                        ) {
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(
+                                    text = "📲 GPay / PhonePe / Paytm",
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 13.sp,
+                                    color = Color(0xFF14532D)
+                                )
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(text = "Name: ", fontSize = 13.sp)
+                                    Text(text = "Panithuli Vinoth", fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                }
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(text = "Number: ", fontSize = 13.sp)
+                                    Text(text = "9787373740", fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Button(
+                                        onClick = { copyText("9787373740") },
+                                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF16A34A)),
+                                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp),
+                                        shape = RoundedCornerShape(4.dp),
+                                        modifier = Modifier.height(26.dp)
+                                    ) {
+                                        Text(text = "Copy", fontSize = 11.sp, color = Color.White)
+                                    }
+                                }
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(text = "UPI ID: ", fontSize = 13.sp)
+                                    Text(text = "vinoth92.08-2@okaxis", fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Button(
+                                        onClick = { copyText("vinoth92.08-2@okaxis") },
+                                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF16A34A)),
+                                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp),
+                                        shape = RoundedCornerShape(4.dp),
+                                        modifier = Modifier.height(26.dp)
+                                    ) {
+                                        Text(text = "Copy", fontSize = 11.sp, color = Color.White)
+                                    }
+                                }
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Button(
+                                    onClick = { openUpiApp() },
+                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF15803D)),
+                                    shape = RoundedCornerShape(6.dp),
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                                ) {
+                                    Text(text = "💸 Pay Now via UPI App", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                                }
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(10.dp))
 
                     Button(
                         onClick = { validateAndProceed(false) },
