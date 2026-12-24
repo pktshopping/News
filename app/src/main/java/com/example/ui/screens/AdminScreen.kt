@@ -1,5 +1,9 @@
 package com.example.ui.screens
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -41,6 +45,22 @@ fun AdminScreen(viewModel: StoreViewModel) {
     var nContentEn by remember { mutableStateOf("") }
     var nContentTa by remember { mutableStateOf("") }
     var nImg by remember { mutableStateOf("") }
+
+    val imagePickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            pImg = uri.toString()
+        }
+    }
+
+    val newsImagePickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            nImg = uri.toString()
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -199,10 +219,38 @@ fun AdminScreen(viewModel: StoreViewModel) {
                         )
                         Spacer(modifier = Modifier.height(6.dp))
 
+                        // Product Image Upload Section
+                        OutlinedButton(
+                            onClick = {
+                                imagePickerLauncher.launch(
+                                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                                )
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(text = "📷 Upload Product Image (படத்தைத் தேர்ந்தெடுக்க)")
+                        }
+
+                        if (pImg.isNotBlank()) {
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(text = "✓ Image selected", fontSize = 12.sp, color = Color(0xFF166534), fontWeight = FontWeight.Bold)
+                                TextButton(onClick = { pImg = "" }) {
+                                    Text(text = "❌ Remove Image", color = Color.Red, fontSize = 12.sp)
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(6.dp))
+
                         OutlinedTextField(
                             value = pImg,
                             onValueChange = { pImg = it },
-                            placeholder = { Text("Image URL (Optional)") },
+                            placeholder = { Text("Image URL or Gallery URI") },
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true
                         )
@@ -275,10 +323,37 @@ fun AdminScreen(viewModel: StoreViewModel) {
                         )
                         Spacer(modifier = Modifier.height(6.dp))
 
+                        OutlinedButton(
+                            onClick = {
+                                newsImagePickerLauncher.launch(
+                                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                                )
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(text = "📷 Upload News Image (செய்தி படம்)")
+                        }
+
+                        if (nImg.isNotBlank()) {
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(text = "✓ Image selected", fontSize = 12.sp, color = Color(0xFF166534), fontWeight = FontWeight.Bold)
+                                TextButton(onClick = { nImg = "" }) {
+                                    Text(text = "❌ Remove Image", color = Color.Red, fontSize = 12.sp)
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(6.dp))
+
                         OutlinedTextField(
                             value = nImg,
                             onValueChange = { nImg = it },
-                            placeholder = { Text("Image URL (Optional)") },
+                            placeholder = { Text("Image URL or Gallery URI") },
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true
                         )
