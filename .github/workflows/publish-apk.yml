@@ -1,0 +1,62 @@
+name: Publish Pre-Built Debug APK
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - 'apk-distribution/app-debug.apk'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish-release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate APK and Checksum
+        run: |
+          APK_PATH="apk-distribution/app-debug.apk"
+          SHA_PATH="apk-distribution/app-debug.apk.sha256"
+
+          if [ ! -f "$APK_PATH" ]; then
+            echo "Error: APK not found at $APK_PATH"
+            exit 1
+          fi
+
+          if [ ! -f "$SHA_PATH" ]; then
+            echo "Error: Checksum file not found at $SHA_PATH"
+            exit 1
+          fi
+
+          echo "Verifying SHA-256 checksum..."
+          sha256sum -c "$SHA_PATH"
+
+          echo "Verifying ZIP archive structure..."
+          unzip -tq "$APK_PATH"
+
+          echo "APK verification passed successfully."
+
+      - name: Create GitHub Release and Upload APK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="debug-apk-build-${{ github.run_number }}-${{ github.run_attempt }}"
+          TITLE="Debug APK Release #${{ github.run_number }}"
+          NOTE="Automated release of pre-built native Android debug APK for PktShopping."
+
+          echo "Creating release tag: $TAG"
+
+          gh release create "$TAG" \
+            --title "$TITLE" \
+            --notes "$NOTE" \
+            --latest \
+            apk-distribution/app-debug.apk
+
+          echo "Successfully published release and uploaded asset."
