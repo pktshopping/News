@@ -1,0 +1,50 @@
+package com.example.ui
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import com.example.ui.screens.AdminScreen
+import com.example.ui.screens.CartModal
+import com.example.ui.screens.HomeScreen
+import com.example.ui.screens.SirenDialog
+import com.example.viewmodel.StoreViewModel
+import kotlinx.coroutines.launch
+
+@Composable
+fun StoreApp(viewModel: StoreViewModel) {
+    val isAdminOpen by viewModel.isAdminOpen.collectAsState()
+    val isCartOpen by viewModel.isCartOpen.collectAsState()
+    val newOrderSiren by viewModel.newOrderSiren.collectAsState()
+
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        if (isAdminOpen) {
+            AdminScreen(viewModel = viewModel)
+        } else {
+            HomeScreen(viewModel = viewModel)
+        }
+
+        if (isCartOpen) {
+            CartModal(viewModel = viewModel, onOrderPlaced = {
+                scope.launch {
+                    snackbarHostState.showSnackbar("🎉 Order placed successfully! (ஆர்டர் பெறப்பட்டது)")
+                }
+            })
+        }
+
+        newOrderSiren?.let { order ->
+            SirenDialog(order = order, viewModel = viewModel)
+        }
+
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier.align(Alignment.BottomCenter)
+        )
+    }
+}

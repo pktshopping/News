@@ -1,0 +1,298 @@
+package com.example.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.util.OrderAlarmManager
+import com.example.viewmodel.StoreViewModel
+import java.text.SimpleDateFormat
+import java.util.*
+
+@Composable
+fun AdminScreen(viewModel: StoreViewModel) {
+    val context = LocalContext.current
+    val orders by viewModel.orders.collectAsState()
+    val isAlarmActive by viewModel.isAlarmActive.collectAsState()
+
+    val alarmManager = remember { OrderAlarmManager(context) }
+
+    var pNameEn by remember { mutableStateOf("") }
+    var pNameTa by remember { mutableStateOf("") }
+    var pCat by remember { mutableStateOf("Vegetables") }
+    var pBasePrice by remember { mutableStateOf("") }
+    var pImg by remember { mutableStateOf("") }
+
+    var catExpanded by remember { mutableStateOf(false) }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFFF9FAFB))
+            .padding(16.dp)
+    ) {
+        // Header
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "🔐 pktshopping Admin Panel",
+                fontSize = 20.sp,
+                fontWeight = FontWeight.ExtraBold,
+                color = Color(0xFF15803D)
+            )
+            Button(
+                onClick = {
+                    alarmManager.stopAlarm()
+                    viewModel.setAlarmActive(false)
+                    viewModel.setAdminOpen(false)
+                },
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF4444)),
+                shape = RoundedCornerShape(6.dp)
+            ) {
+                Text(text = "Exit Admin", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            }
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            // Alarm Control Bar
+            item {
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFEF3C7)),
+                    shape = RoundedCornerShape(10.dp),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(12.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Button(
+                                onClick = {
+                                    val newState = !isAlarmActive
+                                    viewModel.setAlarmActive(newState)
+                                    if (newState) {
+                                        alarmManager.startAlarm()
+                                    } else {
+                                        alarmManager.stopAlarm()
+                                    }
+                                },
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = if (isAlarmActive) Color(0xFFDC2626) else Color(0xFF16A34A)
+                                )
+                            ) {
+                                Text(
+                                    text = if (isAlarmActive) "🔕 Turn OFF Order Alarm" else "🔔 Turn ON Order Alarm Sound",
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Button(
+                                onClick = {
+                                    alarmManager.startAlarm()
+                                    viewModel.setAlarmActive(true)
+                                },
+                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEA580C))
+                            ) {
+                                Text(text = "🚨 Test Alarm", fontWeight = FontWeight.Bold)
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = if (isAlarmActive) "Alarm Status: ACTIVE (Ringing & Vibe)" else "Alarm Status: OFF (Click green button above to activate sound)",
+                            color = if (isAlarmActive) Color(0xFF16A34A) else Color(0xFFDC2626),
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 12.sp
+                        )
+                    }
+                }
+            }
+
+            // Add New Product Section
+            item {
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    shape = RoundedCornerShape(10.dp)
+                ) {
+                    Column(modifier = Modifier.padding(12.dp)) {
+                        Text(text = "➕ Add New Product (புதிய பொருள் சேர்க்க)", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color(0xFF15803D))
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        OutlinedTextField(
+                            value = pNameEn,
+                            onValueChange = { pNameEn = it },
+                            placeholder = { Text("Product Name (English)") },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+
+                        OutlinedTextField(
+                            value = pNameTa,
+                            onValueChange = { pNameTa = it },
+                            placeholder = { Text("பொருள் பெயர் (தமிழ்)") },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+
+                        // Category Dropdown
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(Color(0xFFF3F4F6), RoundedCornerShape(6.dp))
+                                .padding(12.dp)
+                        ) {
+                            Column {
+                                Text(text = "Category: $pCat", fontWeight = FontWeight.SemiBold)
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    listOf("Vegetables", "Oils", "Masala", "Pickles").forEach { catOption ->
+                                        TextButton(onClick = { pCat = catOption }) {
+                                            Text(catOption, color = if (pCat == catOption) Color(0xFF15803D) else Color.Gray, fontSize = 12.sp)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(6.dp))
+
+                        OutlinedTextField(
+                            value = pBasePrice,
+                            onValueChange = { pBasePrice = it },
+                            placeholder = { Text("100g Price in ₹ (உதாரணம்: 50)") },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+
+                        OutlinedTextField(
+                            value = pImg,
+                            onValueChange = { pImg = it },
+                            placeholder = { Text("Image URL (Optional - leave blank for default)") },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true
+                        )
+
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        Button(
+                            onClick = {
+                                val priceInt = pBasePrice.toIntOrNull() ?: 50
+                                if (pNameEn.isNotBlank()) {
+                                    viewModel.addProduct(pNameEn, pNameTa, pCat, priceInt, pImg)
+                                    pNameEn = ""
+                                    pNameTa = ""
+                                    pBasePrice = ""
+                                    pImg = ""
+                                }
+                            },
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF15803D)),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(text = "Save Product", fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+            }
+
+            // Received Orders Header
+            item {
+                Text(
+                    text = "📦 Received Orders (${orders.size})",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 16.sp,
+                    color = Color(0xFF1F2937)
+                )
+            }
+
+            if (orders.isEmpty()) {
+                item {
+                    Text(text = "No orders yet.", color = Color.Gray, fontSize = 14.sp)
+                }
+            } else {
+                items(orders) { order ->
+                    val dateStr = SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault()).format(Date(order.timestamp))
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(12.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(text = "Order #${order.orderId}", fontWeight = FontWeight.Bold, color = Color(0xFFEA580C))
+                                Text(text = dateStr, fontSize = 12.sp, color = Color.Gray)
+                            }
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(text = "👤 ${order.customerName} • 📞 ${order.customerPhone}", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                            Text(text = "📍 Pincode: ${order.pincode} | ${order.address}", fontSize = 13.sp, color = Color(0xFF4B5563))
+                            Text(text = "💳 Payment: ${order.payMethod}", fontSize = 13.sp, color = Color(0xFF4B5563))
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Divider()
+                            Spacer(modifier = Modifier.height(6.dp))
+                            order.items.forEach { item ->
+                                Text(text = "• ${item.nameEn} (${item.wt}) x ${item.qty} = ₹${item.price * item.qty}", fontSize = 13.sp)
+                            }
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(text = "Total: ₹${order.totalAmount}", fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, color = Color(0xFF15803D))
+                                Surface(
+                                    color = Color(0xFFDCFCE7),
+                                    shape = RoundedCornerShape(4.dp)
+                                ) {
+                                    Text(
+                                        text = order.status,
+                                        color = Color(0xFF166534),
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 12.sp,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

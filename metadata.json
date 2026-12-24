@@ -1,0 +1,6 @@
+{
+  "name": "PktShopping",
+  "description": "Pattukkottai Fresh Store - Fresh Vegetables, Cold-Pressed Oils, Masala & Pickles with Free Local Delivery",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

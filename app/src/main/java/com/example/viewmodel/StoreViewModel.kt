@@ -1,0 +1,140 @@
+package com.example.viewmodel
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import com.example.data.StoreRepository
+import com.example.model.CartItem
+import com.example.model.Order
+import com.example.model.Product
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+class StoreViewModel(application: Application) : AndroidViewModel(application) {
+    private val repository = StoreRepository(application)
+
+    private val _products = MutableStateFlow<List<Product>>(repository.getProducts())
+    val products: StateFlow<List<Product>> = _products.asStateFlow()
+
+    private val _orders = MutableStateFlow<List<Order>>(repository.getOrders())
+    val orders: StateFlow<List<Order>> = _orders.asStateFlow()
+
+    private val _cart = MutableStateFlow<List<CartItem>>(emptyList())
+    val cart: StateFlow<List<CartItem>> = _cart.asStateFlow()
+
+    private val _currentCategory = MutableStateFlow("All")
+    val currentCategory: StateFlow<String> = _currentCategory.asStateFlow()
+
+    private val _isAdminOpen = MutableStateFlow(false)
+    val isAdminOpen: StateFlow<Boolean> = _isAdminOpen.asStateFlow()
+
+    private val _isCartOpen = MutableStateFlow(false)
+    val isCartOpen: StateFlow<Boolean> = _isCartOpen.asStateFlow()
+
+    private val _newOrderSiren = MutableStateFlow<Order?>(null)
+    val newOrderSiren: StateFlow<Order?> = _newOrderSiren.asStateFlow()
+
+    private val _isAlarmActive = MutableStateFlow(false)
+    val isAlarmActive: StateFlow<Boolean> = _isAlarmActive.asStateFlow()
+
+    val weightMultipliers = mapOf(
+        "100g" to 1.0,
+        "250g" to 2.4,
+        "500g" to 4.7,
+        "1kg" to 9.2
+    )
+
+    fun setCategory(cat: String) {
+        _currentCategory.value = cat
+    }
+
+    fun setAdminOpen(open: Boolean) {
+        _isAdminOpen.value = open
+    }
+
+    fun setCartOpen(open: Boolean) {
+        _isCartOpen.value = open
+    }
+
+    fun setAlarmActive(active: Boolean) {
+        _isAlarmActive.value = active
+    }
+
+    fun dismissSiren() {
+        _newOrderSiren.value = null
+    }
+
+    fun addToCart(product: Product, weight: String) {
+        val multiplier = weightMultipliers[weight] ?: 1.0
+        val price = Math.round(product.base100g * multiplier).toInt()
+        val currentCart = _cart.value.toMutableList()
+        val existing = currentCart.find { it.id == product.id && it.wt == weight }
+        if (existing != null) {
+            existing.qty += 1
+        } else {
+            currentCart.add(CartItem(product.id, product.nameEn, product.nameTa, weight, price, 1))
+        }
+        _cart.value = currentCart
+    }
+
+    fun updateCartQty(item: CartItem, delta: Int) {
+        val currentCart = _cart.value.toMutableList()
+        val found = currentCart.find { it.id == item.id && it.wt == item.wt }
+        if (found != null) {
+            found.qty += delta
+            if (found.qty <= 0) {
+                currentCart.remove(found)
+            }
+        }
+        _cart.value = currentCart
+    }
+
+    fun clearCart() {
+        _cart.value = emptyList()
+    }
+
+    fun addProduct(nameEn: String, nameTa: String, cat: String, base100g: Int, img: String) {
+        val newProd = Product(
+            id = System.currentTimeMillis(),
+            nameEn = nameEn,
+            nameTa = nameTa,
+            cat = cat,
+            base100g = base100g,
+            img = if (img.isBlank()) "https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400" else img
+        )
+        val updated = listOf(newProd) + _products.value
+        _products.value = updated
+        repository.saveProducts(updated)
+    }
+
+    fun placeOrder(
+        customerName: String,
+        customerPhone: String,
+        pincode: String,
+        address: String,
+        payMethod: String
+    ): Order? {
+        val currentCart = _cart.value
+        if (currentCart.isEmpty()) return null
+        val total = currentCart.sumOf { it.price * it.qty }
+        val order = Order(
+            customerName = customerName,
+            customerPhone = customerPhone,
+            pincode = pincode,
+            address = address,
+            payMethod = payMethod,
+            items = currentCart,
+            totalAmount = total
+        )
+
+        val updatedOrders = listOf(order) + _orders.value
+        _orders.value = updatedOrders
+        repository.saveOrders(updatedOrders)
+        clearCart()
+        setCartOpen(false)
+
+        // Trigger Siren / New Order Alert if Admin or general
+        _newOrderSiren.value = order
+        return order
+    }
+}
