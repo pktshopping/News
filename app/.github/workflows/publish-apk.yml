@@ -1,0 +1,61 @@
+name: Publish Debug APK
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - 'apk-distribution/app-debug.apk'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Verify APK and Checksum Files
+        run: |
+          echo "Verifying APK existence and non-emptiness..."
+          if [ ! -f "apk-distribution/app-debug.apk" ]; then
+            echo "Error: apk-distribution/app-debug.apk not found!"
+            exit 1
+          [ -s "apk-distribution/app-debug.apk" ] || { echo "Error: APK is empty!"; exit 1; }
+
+          echo "Verifying checksum file..."
+          if [ ! -f "apk-distribution/app-debug.apk.sha256" ]; then
+            echo "Error: apk-distribution/app-debug.apk.sha256 not found!"
+            exit 1
+          fi
+
+          echo "Validating SHA-256 checksum..."
+          sha256sum -c apk-distribution/app-debug.apk.sha256
+
+          echo "Verifying ZIP archive structure..."
+          unzip -tq apk-distribution/app-debug.apk
+
+      - name: Create GitHub Release and Upload APK
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="debug-apk-build-${{ github.run_number }}-${{ github.run_attempt }}"
+          TITLE="PKT Shopping Debug APK Build #${{ github.run_number }}"
+          
+          echo "Creating GitHub Release: $TAG"
+          gh release create "$TAG" \
+            --title "$TITLE" \
+            --notes "Automated pre-built debug APK release from Google AI Studio build environment." \
+            --latest \
+            apk-distribution/app-debug.apk
+
+          echo "=== RELEASE SUMMARY ===" >> $GITHUB_STEP_SUMMARY
+          echo "Tag: $TAG" >> $GITHUB_STEP_SUMMARY
+          echo "APK Size: $(ls -lh apk-distribution/app-debug.apk | awk '{print $5}')" >> $GITHUB_STEP_SUMMARY
+          echo "SHA-256: $(sha256sum apk-distribution/app-debug.apk | awk '{print $1}')" >> $GITHUB_STEP_SUMMARY
+          echo "Release Page: https://github.com/${{ github.repository }}/releases/tag/$TAG" >> $GITHUB_STEP_SUMMARY
+          echo "Direct Latest Download URL: https://github.com/${{ github.repository }}/releases/latest/download/app-debug.apk" >> $GITHUB_STEP_SUMMARY
