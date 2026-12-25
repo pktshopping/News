@@ -73,13 +73,13 @@ fun AccountScreen(viewModel: StoreViewModel) {
                     OutlinedTextField(
                         value = pinInput,
                         onValueChange = { pinInput = it },
-                        placeholder = { Text("PIN (e.g. 1234)") },
+                        placeholder = { Text("Enter PIN") },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
                     )
                     if (pinError) {
                         Spacer(modifier = Modifier.height(4.dp))
-                        Text("❌ Wrong PIN!", color = Color.Red, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text("Incorrect PIN", color = Color.Red, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             },
@@ -95,7 +95,7 @@ fun AccountScreen(viewModel: StoreViewModel) {
                             pinError = true
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF15803D))
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF008037))
                 ) {
                     Text("Submit")
                 }

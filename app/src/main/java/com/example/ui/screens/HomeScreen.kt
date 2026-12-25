@@ -107,7 +107,7 @@ fun HomeScreen(viewModel: StoreViewModel) {
                     )
                     if (logoPinError) {
                         Spacer(modifier = Modifier.height(4.dp))
-                        Text("❌ Wrong PIN!", color = Color.Red, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text("Incorrect PIN", color = Color.Red, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             },
@@ -123,7 +123,7 @@ fun HomeScreen(viewModel: StoreViewModel) {
                             logoPinError = true
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF16a34a))
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF008037))
                 ) {
                     Text("Open Admin")
                 }
