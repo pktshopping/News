@@ -35,7 +35,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @Composable
-fun AccountScreen(viewModel: StoreViewModel) {
+fun AccountScreen(
+    viewModel: StoreViewModel,
+    onFavouriteClick: () -> Unit = { viewModel.setFavouritesOpen(true) }
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val selectedTab by viewModel.selectedTab.collectAsState()
@@ -218,7 +221,7 @@ fun AccountScreen(viewModel: StoreViewModel) {
                             .weight(1f)
                             .height(85.dp)
                             .clickable {
-                                Toast.makeText(context, "❤️ Favourites tapped", Toast.LENGTH_SHORT).show()
+                                onFavouriteClick()
                             },
                         colors = CardDefaults.cardColors(containerColor = Color.White),
                         shape = RoundedCornerShape(12.dp),
