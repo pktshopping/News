@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import com.example.data.StoreRepository
 import com.example.model.CartItem
+import com.example.model.DeliveryAddress
 import com.example.model.NewsItem
 import com.example.model.Order
 import com.example.model.Product
@@ -45,6 +46,12 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _isReturnPolicyOpen = MutableStateFlow(false)
     val isReturnPolicyOpen: StateFlow<Boolean> = _isReturnPolicyOpen.asStateFlow()
+
+    private val _isAddressPageOpen = MutableStateFlow(false)
+    val isAddressPageOpen: StateFlow<Boolean> = _isAddressPageOpen.asStateFlow()
+
+    private val _savedDeliveryAddress = MutableStateFlow<DeliveryAddress?>(repository.getDeliveryAddress())
+    val savedDeliveryAddress: StateFlow<DeliveryAddress?> = _savedDeliveryAddress.asStateFlow()
 
     private val _homeBanner = MutableStateFlow<String?>(repository.getHomeBanner())
     val homeBanner: StateFlow<String?> = _homeBanner.asStateFlow()
@@ -89,6 +96,16 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setReturnPolicyOpen(open: Boolean) {
         _isReturnPolicyOpen.value = open
+    }
+
+    fun setAddressPageOpen(open: Boolean) {
+        _isAddressPageOpen.value = open
+    }
+
+    fun saveDeliveryAddress(house: String, street: String, pincode: String) {
+        val addr = DeliveryAddress(house, street, pincode)
+        _savedDeliveryAddress.value = addr
+        repository.saveDeliveryAddress(addr)
     }
 
     fun setHomeBanner(uri: String?) {
@@ -163,21 +180,16 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
         repository.saveNews(updated)
     }
 
-    fun placeOrder(
-        customerName: String,
-        customerPhone: String,
-        pincode: String,
-        address: String,
-        payMethod: String
-    ): Order? {
+    fun placeOrder(payMethod: String): Order? {
         val currentCart = _cart.value
         if (currentCart.isEmpty()) return null
+        val addr = _savedDeliveryAddress.value ?: return null
         val total = currentCart.sumOf { it.price * it.qty }
         val order = Order(
-            customerName = customerName,
-            customerPhone = customerPhone,
-            pincode = pincode,
-            address = address,
+            customerName = "PKT Customer",
+            customerPhone = "9787373740",
+            pincode = addr.pincode,
+            address = "${addr.house}, ${addr.street}",
             payMethod = payMethod,
             items = currentCart,
             totalAmount = total

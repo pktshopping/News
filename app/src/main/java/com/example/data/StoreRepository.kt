@@ -2,6 +2,7 @@ package com.example.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.example.model.DeliveryAddress
 import com.example.model.NewsItem
 import com.example.model.Order
 import com.example.model.Product
@@ -20,6 +21,7 @@ class StoreRepository(context: Context) {
     private val productAdapter = moshi.adapter<List<Product>>(productListType)
     private val orderAdapter = moshi.adapter<List<Order>>(orderListType)
     private val newsAdapter = moshi.adapter<List<NewsItem>>(newsListType)
+    private val addressAdapter = moshi.adapter(DeliveryAddress::class.java)
 
     val defaultProducts = listOf(
         Product(1L, "Prawn Pickle", "இறால் ஊறுகாய்", "Pickles", 139, "https://images.unsplash.com/photo-1589135233689-d538047cee85?w=400"),
@@ -113,6 +115,25 @@ class StoreRepository(context: Context) {
             prefs.edit().remove("pkt_home_banner").apply()
         } else {
             prefs.edit().putString("pkt_home_banner", uri).apply()
+        }
+    }
+
+    fun getDeliveryAddress(): DeliveryAddress? {
+        val json = prefs.getString("pkt_delivery_address", null)
+        if (json.isNullOrEmpty()) return null
+        return try {
+            addressAdapter.fromJson(json)
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    fun saveDeliveryAddress(address: DeliveryAddress?) {
+        if (address == null) {
+            prefs.edit().remove("pkt_delivery_address").apply()
+        } else {
+            val json = addressAdapter.toJson(address)
+            prefs.edit().putString("pkt_delivery_address", json).apply()
         }
     }
 }

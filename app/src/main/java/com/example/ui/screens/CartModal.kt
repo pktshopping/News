@@ -10,7 +10,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
@@ -22,7 +21,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -34,43 +32,28 @@ import com.example.viewmodel.StoreViewModel
 fun CartModal(viewModel: StoreViewModel, onOrderPlaced: () -> Unit) {
     val cart by viewModel.cart.collectAsState()
     val products by viewModel.products.collectAsState()
+    val savedAddr by viewModel.savedDeliveryAddress.collectAsState()
     val context = LocalContext.current
 
-    var name by remember { mutableStateOf("") }
-    var phone by remember { mutableStateOf("") }
-    var pincode by remember { mutableStateOf("") }
-    var address by remember { mutableStateOf("") }
     var payMethod by remember { mutableStateOf("CASH ON DELIVERY") }
     var utrInput by remember { mutableStateOf("") }
-
-    var showError by remember { mutableStateOf(false) }
-    var errorMessage by remember { mutableStateOf("") }
 
     val totalQty = cart.sumOf { it.qty }
     val itemsTotalMrp = cart.sumOf { (it.price * 1.15).toInt() * it.qty }
     val itemsTotalOffer = cart.sumOf { it.price * it.qty }
     val discountAmount = itemsTotalMrp - itemsTotalOffer
     val totalPayable = itemsTotalOffer
-    val validPincodes = listOf("614601", "614602")
 
-    fun validateAndProceed() {
-        if (name.isBlank() || phone.isBlank() || pincode.isBlank() || address.isBlank()) {
-            showError = true
-            errorMessage = "⚠️ Please fill all required delivery fields."
-            return
-        }
-        if (pincode !in validPincodes) {
-            showError = true
-            errorMessage = "❌ Sorry, currently we deliver only in Pattukkottai (614601, 614602)."
-            return
-        }
-        showError = false
-
-        val fullPayMethod = if (payMethod == "ONLINE") "ONLINE (UTR: ${if (utrInput.isBlank()) "N/A" else utrInput})" else "CASH ON DELIVERY"
-        val order = viewModel.placeOrder(name, phone, pincode, address, fullPayMethod)
-        if (order != null) {
-            Toast.makeText(context, "🎉 Order Placed Successfully!", Toast.LENGTH_LONG).show()
-            onOrderPlaced()
+    fun handlePlaceOrderClick() {
+        if (savedAddr == null) {
+            viewModel.setAddressPageOpen(true)
+        } else {
+            val fullPayMethod = if (payMethod == "ONLINE") "ONLINE (UTR: ${if (utrInput.isBlank()) "N/A" else utrInput})" else "CASH ON DELIVERY"
+            val order = viewModel.placeOrder(fullPayMethod)
+            if (order != null) {
+                Toast.makeText(context, "🎉 Order Placed Successfully!", Toast.LENGTH_LONG).show()
+                onOrderPlaced()
+            }
         }
     }
 
@@ -123,6 +106,34 @@ fun CartModal(viewModel: StoreViewModel, onOrderPlaced: () -> Unit) {
                             .weight(1f),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
+                        // Delivery Address Pill (cp-addr-pill)
+                        item {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(if (savedAddr != null) Color(0xFFDCFCE7) else Color(0xFFFEF9C3))
+                                    .clickable { viewModel.setAddressPageOpen(true) }
+                                    .padding(10.dp)
+                            ) {
+                                if (savedAddr != null) {
+                                    Text(
+                                        text = "📍 ${savedAddr!!.house}, ${savedAddr!!.street} (${savedAddr!!.pincode})",
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color(0xFF14532D)
+                                    )
+                                } else {
+                                    Text(
+                                        text = "ⓘ Add your delivery address",
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color(0xFF854D0E)
+                                    )
+                                }
+                            }
+                        }
+
                         // Item count summary header
                         item {
                             Text(
@@ -148,7 +159,6 @@ fun CartModal(viewModel: StoreViewModel, onOrderPlaced: () -> Unit) {
                                 // Remove button (x) on top right
                                 IconButton(
                                     onClick = {
-                                        // Remove all of this item or decrement
                                         val currentQty = item.qty
                                         viewModel.updateCartQty(item, -currentQty)
                                     },
@@ -208,66 +218,6 @@ fun CartModal(viewModel: StoreViewModel, onOrderPlaced: () -> Unit) {
                                     }
                                 }
                             }
-                        }
-
-                        // Delivery Details Form
-                        item {
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(text = "📍 Pattukkottai Delivery Details", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Color(0xFF1F2937))
-                            Spacer(modifier = Modifier.height(4.dp))
-
-                            OutlinedTextField(
-                                value = name,
-                                onValueChange = { name = it },
-                                placeholder = { Text("Your Name (உங்கள் பெயர்) *") },
-                                modifier = Modifier.fillMaxWidth(),
-                                singleLine = true
-                            )
-                            Spacer(modifier = Modifier.height(4.dp))
-
-                            OutlinedTextField(
-                                value = phone,
-                                onValueChange = { phone = it },
-                                placeholder = { Text("Mobile Number (மொபைல் எண்) *") },
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                                modifier = Modifier.fillMaxWidth(),
-                                singleLine = true
-                            )
-                            Spacer(modifier = Modifier.height(4.dp))
-
-                            OutlinedTextField(
-                                value = pincode,
-                                onValueChange = {
-                                    pincode = it
-                                    if (it in validPincodes) {
-                                        showError = false
-                                    }
-                                },
-                                placeholder = { Text("Pincode: 614601 or 614602 *") },
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                modifier = Modifier.fillMaxWidth(),
-                                singleLine = true
-                            )
-
-                            if (showError) {
-                                Text(
-                                    text = errorMessage,
-                                    color = Color(0xFFDC2626),
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.padding(vertical = 2.dp)
-                                )
-                            }
-
-                            Spacer(modifier = Modifier.height(4.dp))
-
-                            OutlinedTextField(
-                                value = address,
-                                onValueChange = { address = it },
-                                placeholder = { Text("Street / Door No / Landmark (முகவரி) *") },
-                                modifier = Modifier.fillMaxWidth(),
-                                maxLines = 2
-                            )
                         }
 
                         // 1. BILL DETAILS Card
@@ -458,7 +408,7 @@ fun CartModal(viewModel: StoreViewModel, onOrderPlaced: () -> Unit) {
                         }
 
                         Button(
-                            onClick = { validateAndProceed() },
+                            onClick = { handlePlaceOrderClick() },
                             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF15803D)),
                             shape = RoundedCornerShape(10.dp),
                             contentPadding = PaddingValues(horizontal = 24.dp, vertical = 10.dp)

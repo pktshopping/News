@@ -20,6 +20,12 @@ data class CartItem(
     var qty: Int
 )
 
+data class DeliveryAddress(
+    val house: String,
+    val street: String,
+    val pincode: String
+)
+
 data class Order(
     val orderId: String = UUID.randomUUID().toString().take(6).uppercase(),
     val customerName: String,
