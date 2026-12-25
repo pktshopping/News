@@ -86,7 +86,7 @@ fun AccountScreen(viewModel: StoreViewModel) {
             confirmButton = {
                 Button(
                     onClick = {
-                        if (pinInput == "1234") {
+                        if (pinInput == "1992") {
                             showPinDialog = false
                             pinInput = ""
                             pinError = false
@@ -115,7 +115,7 @@ fun AccountScreen(viewModel: StoreViewModel) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFF8FAFC))
+            .background(Color(0xFFF8F9FA))
     ) {
         LazyColumn(
             modifier = Modifier
@@ -152,10 +152,11 @@ fun AccountScreen(viewModel: StoreViewModel) {
                                 Text("←", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Color.White)
                             }
                             Spacer(modifier = Modifier.width(8.dp))
+                            // Header Title (.header-title: 18px, 600)
                             Text(
                                 text = "You",
                                 fontSize = 18.sp,
-                                fontWeight = FontWeight.Bold,
+                                fontWeight = FontWeight.SemiBold,
                                 color = Color.White
                             )
                         }
@@ -187,13 +188,14 @@ fun AccountScreen(viewModel: StoreViewModel) {
                                 Text(
                                     text = "WELCOME",
                                     fontSize = 11.sp,
-                                    fontWeight = FontWeight.Bold,
+                                    fontWeight = FontWeight.Medium,
                                     color = Color.White.copy(alpha = 0.9f)
                                 )
+                                // Welcome Name (.welcome-name: 19px, 700)
                                 Text(
                                     text = "Shopping Enthusiast",
-                                    fontSize = 18.sp,
-                                    fontWeight = FontWeight.ExtraBold,
+                                    fontSize = 19.sp,
+                                    fontWeight = FontWeight.Bold,
                                     color = Color.White
                                 )
                             }
@@ -236,10 +238,11 @@ fun AccountScreen(viewModel: StoreViewModel) {
                                 modifier = Modifier.size(24.dp)
                             )
                             Spacer(modifier = Modifier.height(4.dp))
+                            // Quick Cards Label (.quick-card-label: 13px, 500)
                             Text(
                                 text = "Favourite",
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Medium,
                                 color = Color(0xFF1F2937)
                             )
                         }
@@ -273,8 +276,8 @@ fun AccountScreen(viewModel: StoreViewModel) {
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 text = "Orders",
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Medium,
                                 color = Color(0xFF1F2937)
                             )
                         }
@@ -308,8 +311,8 @@ fun AccountScreen(viewModel: StoreViewModel) {
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 text = "Alerts",
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Medium,
                                 color = Color(0xFF1F2937)
                             )
                         }
@@ -440,10 +443,11 @@ fun AccountRowItem(title: String, onClick: () -> Unit) {
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
+        // Menu List Items (.menu-item-text: 15px, 500, color #1f2937)
         Text(
             text = title,
-            fontSize = 14.5.sp,
-            fontWeight = FontWeight.SemiBold,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Medium,
             color = Color(0xFF1F2937)
         )
         Icon(

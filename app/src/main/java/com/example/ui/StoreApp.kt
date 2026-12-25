@@ -11,9 +11,11 @@ import com.example.ui.screens.AccountScreen
 import com.example.ui.screens.AddressScreen
 import com.example.ui.screens.AdminScreen
 import com.example.ui.screens.CartModal
+import com.example.ui.screens.FavouritesScreen
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.ReturnPolicyScreen
 import com.example.ui.screens.SirenDialog
+import com.example.ui.screens.UserOrdersScreen
 import com.example.viewmodel.StoreViewModel
 import kotlinx.coroutines.launch
 
@@ -23,6 +25,8 @@ fun StoreApp(viewModel: StoreViewModel) {
     val isCartOpen by viewModel.isCartOpen.collectAsState()
     val isReturnPolicyOpen by viewModel.isReturnPolicyOpen.collectAsState()
     val isAddressPageOpen by viewModel.isAddressPageOpen.collectAsState()
+    val isFavouritesOpen by viewModel.isFavouritesOpen.collectAsState()
+    val isUserOrdersOpen by viewModel.isUserOrdersOpen.collectAsState()
     val selectedTab by viewModel.selectedTab.collectAsState()
     val newOrderSiren by viewModel.newOrderSiren.collectAsState()
 
@@ -48,6 +52,14 @@ fun StoreApp(viewModel: StoreViewModel) {
 
         if (isAddressPageOpen) {
             AddressScreen(viewModel = viewModel)
+        }
+
+        if (isFavouritesOpen) {
+            FavouritesScreen(viewModel = viewModel)
+        }
+
+        if (isUserOrdersOpen) {
+            UserOrdersScreen(viewModel = viewModel)
         }
 
         if (isReturnPolicyOpen) {

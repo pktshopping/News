@@ -32,12 +32,17 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.example.model.NewsItem
 import com.example.model.Product
 import com.example.viewmodel.StoreViewModel
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @Composable
 fun HomeScreen(viewModel: StoreViewModel) {
@@ -60,6 +65,79 @@ fun HomeScreen(viewModel: StoreViewModel) {
                 prod.nameEn.contains(searchQuery, ignoreCase = true) ||
                 prod.nameTa.contains(searchQuery, ignoreCase = true)
         matchesCat && matchesSearch
+    }
+
+    val scope = rememberCoroutineScope()
+    var logoTapCount by remember { mutableStateOf(0) }
+    var logoResetJob by remember { mutableStateOf<Job?>(null) }
+    var showLogoPinDialog by remember { mutableStateOf(false) }
+    var logoPinInput by remember { mutableStateOf("") }
+    var logoPinError by remember { mutableStateOf(false) }
+
+    fun handleLogoTap() {
+        logoTapCount++
+        logoResetJob?.cancel()
+        if (logoTapCount >= 5) {
+            logoTapCount = 0
+            showLogoPinDialog = true
+        } else {
+            logoResetJob = scope.launch {
+                delay(2000)
+                logoTapCount = 0
+            }
+        }
+    }
+
+    if (showLogoPinDialog) {
+        AlertDialog(
+            onDismissRequest = {
+                showLogoPinDialog = false
+                logoPinInput = ""
+                logoPinError = false
+            },
+            title = { Text("Admin Login") },
+            text = {
+                Column {
+                    OutlinedTextField(
+                        value = logoPinInput,
+                        onValueChange = { logoPinInput = it },
+                        placeholder = { Text("Enter PIN") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                    )
+                    if (logoPinError) {
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text("❌ Wrong PIN!", color = Color.Red, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        if (logoPinInput == "1992") {
+                            showLogoPinDialog = false
+                            logoPinInput = ""
+                            logoPinError = false
+                            viewModel.setAdminOpen(true)
+                        } else {
+                            logoPinError = true
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF16a34a))
+                ) {
+                    Text("Open Admin")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    showLogoPinDialog = false
+                    logoPinInput = ""
+                    logoPinError = false
+                }) {
+                    Text("Close")
+                }
+            }
+        )
     }
 
     Box(modifier = Modifier.fillMaxSize().background(Color(0xFFF9FAFB))) {
@@ -112,7 +190,8 @@ fun HomeScreen(viewModel: StoreViewModel) {
                                 contentDescription = "PKT Shopping Logo",
                                 modifier = Modifier
                                     .size(42.dp)
-                                    .clip(RoundedCornerShape(10.dp)),
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .clickable { handleLogoTap() },
                                 contentScale = ContentScale.Crop
                             )
                             Column {
@@ -513,8 +592,8 @@ fun BottomNavItem(
         Spacer(modifier = Modifier.height(2.dp))
         Text(
             text = label,
-            fontSize = 10.5.sp,
-            fontWeight = FontWeight.SemiBold,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Medium,
             color = if (isSelected) Color(0xFF15803D) else Color(0xFF6B7280)
         )
     }
@@ -526,6 +605,9 @@ fun ModernProductCard(product: Product, viewModel: StoreViewModel) {
     val multiplier = viewModel.weightMultipliers[selectedWeight] ?: 1.0
     val offerPrice = Math.round(product.base100g * multiplier).toInt()
     val mrpPrice = Math.round(offerPrice * 1.15).toInt()
+
+    val favourites by viewModel.favourites.collectAsState()
+    val isFavorite = favourites.any { it.id == product.id }
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -567,7 +649,7 @@ fun ModernProductCard(product: Product, viewModel: StoreViewModel) {
                 }
 
                 IconButton(
-                    onClick = { /* Favorite */ },
+                    onClick = { viewModel.toggleFavourite(product) },
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .size(28.dp)
@@ -576,7 +658,7 @@ fun ModernProductCard(product: Product, viewModel: StoreViewModel) {
                     Icon(
                         imageVector = Icons.Default.FavoriteBorder,
                         contentDescription = "Favorite",
-                        tint = Color(0xFF6B7280),
+                        tint = if (isFavorite) Color(0xFFEF4444) else Color(0xFF6B7280),
                         modifier = Modifier.size(16.dp)
                     )
                 }

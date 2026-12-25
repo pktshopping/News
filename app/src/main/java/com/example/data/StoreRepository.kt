@@ -136,4 +136,19 @@ class StoreRepository(context: Context) {
             prefs.edit().putString("pkt_delivery_address", json).apply()
         }
     }
+
+    fun getFavourites(): List<Product> {
+        val json = prefs.getString("favourites_json", null)
+        if (json.isNullOrEmpty()) return emptyList()
+        return try {
+            productAdapter.fromJson(json) ?: emptyList()
+        } catch (e: Exception) {
+            emptyList()
+        }
+    }
+
+    fun saveFavourites(favourites: List<Product>) {
+        val json = productAdapter.toJson(favourites)
+        prefs.edit().putString("favourites_json", json).apply()
+    }
 }

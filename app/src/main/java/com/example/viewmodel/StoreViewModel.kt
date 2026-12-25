@@ -29,6 +29,9 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
     private val _cart = MutableStateFlow<List<CartItem>>(emptyList())
     val cart: StateFlow<List<CartItem>> = _cart.asStateFlow()
 
+    private val _favourites = MutableStateFlow<List<Product>>(repository.getFavourites())
+    val favourites: StateFlow<List<Product>> = _favourites.asStateFlow()
+
     private val _currentCategory = MutableStateFlow("All")
     val currentCategory: StateFlow<String> = _currentCategory.asStateFlow()
 
@@ -49,6 +52,12 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _isAddressPageOpen = MutableStateFlow(false)
     val isAddressPageOpen: StateFlow<Boolean> = _isAddressPageOpen.asStateFlow()
+
+    private val _isFavouritesOpen = MutableStateFlow(false)
+    val isFavouritesOpen: StateFlow<Boolean> = _isFavouritesOpen.asStateFlow()
+
+    private val _isUserOrdersOpen = MutableStateFlow(false)
+    val isUserOrdersOpen: StateFlow<Boolean> = _isUserOrdersOpen.asStateFlow()
 
     private val _savedDeliveryAddress = MutableStateFlow<DeliveryAddress?>(repository.getDeliveryAddress())
     val savedDeliveryAddress: StateFlow<DeliveryAddress?> = _savedDeliveryAddress.asStateFlow()
@@ -82,7 +91,7 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
         if (tab == "cart") {
             setCartOpen(true)
         } else if (tab == "you") {
-            setAdminOpen(true)
+            setAdminOpen(false)
         }
     }
 
@@ -100,6 +109,26 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setAddressPageOpen(open: Boolean) {
         _isAddressPageOpen.value = open
+    }
+
+    fun setFavouritesOpen(open: Boolean) {
+        _isFavouritesOpen.value = open
+    }
+
+    fun setUserOrdersOpen(open: Boolean) {
+        _isUserOrdersOpen.value = open
+    }
+
+    fun toggleFavourite(product: Product) {
+        val current = _favourites.value.toMutableList()
+        val index = current.indexOfFirst { it.id == product.id }
+        if (index == -1) {
+            current.add(product)
+        } else {
+            current.removeAt(index)
+        }
+        _favourites.value = current
+        repository.saveFavourites(current)
     }
 
     fun saveDeliveryAddress(house: String, street: String, pincode: String) {
