@@ -372,6 +372,24 @@ fun AccountScreen(viewModel: StoreViewModel) {
                     }
                 }
             }
+
+            // Footer Text with Secret Admin Trigger
+            item {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { handleHeaderTap() }
+                        .padding(vertical = 20.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "Pattukkottai Fresh Store • v1.0",
+                        fontSize = 12.sp,
+                        color = Color(0xFF888888),
+                        fontWeight = FontWeight.Normal
+                    )
+                }
+            }
         }
 
         // Fixed Bottom Navigation Bar (58px height)

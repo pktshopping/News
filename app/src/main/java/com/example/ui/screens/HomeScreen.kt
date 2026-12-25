@@ -652,14 +652,13 @@ fun ModernProductCard(product: Product, viewModel: StoreViewModel) {
                     onClick = { viewModel.toggleFavourite(product) },
                     modifier = Modifier
                         .align(Alignment.TopEnd)
-                        .size(28.dp)
-                        .background(Color.White.copy(alpha = 0.8f), CircleShape)
+                        .size(32.dp)
+                        .background(Color.White, CircleShape)
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.FavoriteBorder,
-                        contentDescription = "Favorite",
-                        tint = if (isFavorite) Color(0xFFEF4444) else Color(0xFF6B7280),
-                        modifier = Modifier.size(16.dp)
+                    Text(
+                        text = if (isFavorite) "❤️" else "♡",
+                        fontSize = 18.sp,
+                        color = if (isFavorite) Color(0xFFFF2E4C) else Color(0xFF555555)
                     )
                 }
 
