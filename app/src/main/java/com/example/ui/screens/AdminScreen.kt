@@ -90,10 +90,11 @@ fun AdminScreen(viewModel: StoreViewModel) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "🔐 pktshopping Admin Panel",
-                fontSize = 20.sp,
+                text = "🔐 Admin Panel",
+                fontSize = 18.sp,
                 fontWeight = FontWeight.ExtraBold,
-                color = Color(0xFF15803D)
+                color = Color(0xFF15803D),
+                maxLines = 1
             )
             Button(
                 onClick = {
@@ -102,9 +103,10 @@ fun AdminScreen(viewModel: StoreViewModel) {
                     viewModel.setAdminOpen(false)
                 },
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF4444)),
-                shape = RoundedCornerShape(6.dp)
+                shape = RoundedCornerShape(8.dp),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
             ) {
-                Text(text = "Exit Admin", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                Text(text = "Exit Admin", fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1)
             }
         }
 
@@ -129,7 +131,7 @@ fun AdminScreen(viewModel: StoreViewModel) {
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.Center,
+                            horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Button(
@@ -144,22 +146,28 @@ fun AdminScreen(viewModel: StoreViewModel) {
                                 },
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = if (isAlarmActive) Color(0xFFDC2626) else Color(0xFF16A34A)
-                                )
+                                ),
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                                shape = RoundedCornerShape(8.dp)
                             ) {
                                 Text(
-                                    text = if (isAlarmActive) "🔕 Turn OFF Order Alarm" else "🔔 Turn ON Order Alarm Sound",
-                                    fontWeight = FontWeight.Bold
+                                    text = if (isAlarmActive) "Turn OFF Alarm" else "Turn ON Alarm",
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 12.sp,
+                                    maxLines = 1
                                 )
                             }
-                            Spacer(modifier = Modifier.width(8.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
                             Button(
                                 onClick = {
                                     alarmManager.startAlarm()
                                     viewModel.setAlarmActive(true)
                                 },
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEA580C))
+                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEA580C)),
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                                shape = RoundedCornerShape(8.dp)
                             ) {
-                                Text(text = "🚨 Test Alarm", fontWeight = FontWeight.Bold)
+                                Text(text = "Test Alarm", fontWeight = FontWeight.Bold, fontSize = 12.sp, maxLines = 1)
                             }
                         }
                         Spacer(modifier = Modifier.height(6.dp))

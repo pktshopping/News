@@ -7,6 +7,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.example.ui.screens.AccountScreen
 import com.example.ui.screens.AddressScreen
 import com.example.ui.screens.AdminScreen
 import com.example.ui.screens.CartModal
@@ -22,6 +23,7 @@ fun StoreApp(viewModel: StoreViewModel) {
     val isCartOpen by viewModel.isCartOpen.collectAsState()
     val isReturnPolicyOpen by viewModel.isReturnPolicyOpen.collectAsState()
     val isAddressPageOpen by viewModel.isAddressPageOpen.collectAsState()
+    val selectedTab by viewModel.selectedTab.collectAsState()
     val newOrderSiren by viewModel.newOrderSiren.collectAsState()
 
     val snackbarHostState = remember { SnackbarHostState() }
@@ -30,6 +32,8 @@ fun StoreApp(viewModel: StoreViewModel) {
     Box(modifier = Modifier.fillMaxSize()) {
         if (isAdminOpen) {
             AdminScreen(viewModel = viewModel)
+        } else if (selectedTab == "you") {
+            AccountScreen(viewModel = viewModel)
         } else {
             HomeScreen(viewModel = viewModel)
         }
